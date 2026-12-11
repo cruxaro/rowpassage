@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block page %}
+<div class="head"><div><h1>Migration plan</h1><p>SQLite snapshot → PostgreSQL schema <code>{{ plan.destination }}</code></p></div>
+<a href="{{ url_for('raw_plan') }}">Export plan JSON</a></div>
+<div class="facts"><div><span>Tables</span><strong>{{ plan.tables|length }}</strong></div>
+<div><span>Profiled rows</span><strong>{{ plan.profile.values()|sum(attribute='rows') }}</strong></div>
+<div><span>Plan blockers</span><strong>{{ plan.blockers|length }}</strong></div></div>
+<div class="layout"><div class="stack">
+{% if plan.blockers %}<section class="panel inset blocked"><h2>Plan blockers</h2><ul>{% for problem in plan.blockers %}<li>{{ problem }}</li>{% endfor %}</ul></section>{% endif %}
+<section class="panel"><div class="bar"><h2>Load order and field mappings</h2></div>
+{% for name in plan.order %}{% set table=plan.tables[name] %}<details class="table-detail"{% if loop.first %} open{% endif %}>
+<summary><span class="order">{{ loop.index }}</span> <code>{{ name }}</code>
+{% if name in plan.profile %}<small>{{ plan.profile[name].rows }} rows · {{ plan.profile[name].rejected }} rejected</small>{% endif %}</summary>
+<div class="scroll" tabindex="0" role="region" aria-label="{{ name }} column mapping"><table>
+<thead><tr><th scope="col">Source</th><th scope="col">Declaration</th><th scope="col">Destination</th><th scope="col">Transformation</th></tr></thead>
+<tbody>{% for col in table.columns %}<tr><th scope="row"><code>{{ col.source }}</code>{% if col.pk %}<small>Primary key</small>{% endif %}</th>
+<td>{{ col.declared or 'Unspecified' }}</td><td><code>{{ col.name }}</code> · {{ col.type or 'Unmapped' }}</td><td>{{ col.transform }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if name in plan.profile and plan.profile[name].examples %}<ul class="profile-warnings">
+{% for item in plan.profile[name].examples %}<li>Scanned row {{ item.scan_row }}{% for error in item.issues %}<br>{{ error.column }} · {{ error.reason }}{% endfor %}</li>{% endfor %}</ul>{% endif %}
+{% if table.foreign_keys %}<ul class="relations">{% for fk in table.foreign_keys %}<li>
+<code>{{ fk.from|join(', ') }} → {{ fk.target }}({{ fk.to|join(', ') }})</code>
+<small>On delete {{ fk.on_delete }} · On update {{ fk.on_update }}</small></li>{% endfor %}</ul>{% endif %}</details>{% endfor %}
+</section></div>
+<aside class="stack"><section class="panel inset"><h2>Evidence</h2>
+{% if artifacts %}<ul>{% for kind in artifacts %}<li><a href="{{ url_for('report',kind=kind) }}">{{ kind|replace('-',' ')|capitalize }} report</a></li>{% endfor %}</ul>
+{% else %}<p>No migration reports have been recorded.</p>{% endif %}</section>
+<section class="panel inset"><h2>Plan identity</h2><dl><dt>Destination</dt><dd><code>{{ plan.destination }}</code></dd>
+<dt>Plan digest</dt><dd><code>{{ plan.id }}</code></dd><dt>Snapshot digest</dt><dd><code>{{ plan.source_sha }}</code></dd>
+<dt>Created</dt><dd>{{ plan.created }}</dd></dl></section></aside></div>
+{% endblock %}

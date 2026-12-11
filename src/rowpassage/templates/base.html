@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · RowPassage</title><link rel="stylesheet" href="{{ url_for('static',filename='desk.css') }}"></head>
+<body><a class="skip" href="#main">Skip to content</a><header><div class="mast">
+<a class="brand" href="{{ url_for('index') }}">RowPassage</a><nav aria-label="Primary"><a href="{{ url_for('index') }}">Migration plan</a></nav>
+</div></header><main id="main" tabindex="-1">{% block page %}{% endblock %}</main></body></html>

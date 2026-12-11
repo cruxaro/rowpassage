@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block page %}
+<a class="back" href="{{ url_for('index') }}">← Migration plan</a>
+<div class="head"><div><h1>{{ title }}</h1>
+{% if report.status %}<p>{{ report.status|capitalize }}</p>{% elif report.equal is defined %}<p>{{ 'Mapped rows agree' if report.equal else 'Row differences found' }}</p>{% endif %}</div>
+<a href="{{ url_for('report',kind=kind,format='json') }}">Export report JSON</a></div>
+{% set checks=report.reconciliation if report.reconciliation is defined else report %}
+{% if report.reason %}<div class="panel inset blocked">{{ report.reason }}</div>{% endif %}
+{% if checks.tables and checks.tables[0].source is defined %}
+<section class="panel"><div class="bar"><h2>Row reconciliation</h2></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Row reconciliation table"><table>
+<thead><tr><th scope="col">Table</th><th scope="col">Mapped source</th><th scope="col">Destination</th><th scope="col">Missing</th><th scope="col">Extra</th><th scope="col">Changed</th></tr></thead><tbody>
+{% for row in checks.tables %}<tr{% if row.missing or row.extra or row.changed %} class="risk"{% endif %}><th scope="row"><code>{{ row.table }}</code></th>
+<td>{{ row.source }}</td><td>{{ row.destination }}</td><td>{{ row.missing }}</td><td>{{ row.extra }}</td><td>{{ row.changed }}</td></tr>{% endfor %}</tbody></table></div>
+</section>{% endif %}
+{% if report.tables and report.tables[0].insert is defined %}
+<section class="panel"><div class="bar"><h2>Captured changes</h2></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Captured changes table"><table><thead><tr>
+<th scope="col">Table</th><th scope="col">Inserts</th><th scope="col">Updates</th><th scope="col">Deletes</th></tr></thead>
+<tbody>{% for row in report.tables %}<tr><th scope="row"><code>{{ row.table }}</code></th><td>{{ row.insert }}</td><td>{{ row.update }}</td><td>{{ row.delete }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+<details class="panel inset"><summary>Inspect recorded evidence</summary><pre>{{ report|tojson(indent=2) }}</pre></details>
+{% endblock %}
