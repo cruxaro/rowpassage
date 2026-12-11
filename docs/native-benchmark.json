@@ -1,0 +1,31 @@
+{
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "sqlite": "3.54.1",
+  "postgres": "18.7 (Homebrew)",
+  "mapped_rows": 12000,
+  "samples": [
+    {
+      "operation": "plan",
+      "seconds": 0.03719729200383881
+    },
+    {
+      "operation": "dry_run",
+      "seconds": 0.3887814170011552
+    },
+    {
+      "operation": "migration",
+      "seconds": 0.43315470900415676,
+      "batches": 36
+    },
+    {
+      "operation": "reconcile",
+      "seconds": 0.1388944589998573
+    },
+    {
+      "operation": "capture_apply_reconcile",
+      "seconds": 0.39378766699519474,
+      "updates": 120
+    }
+  ]
+}
