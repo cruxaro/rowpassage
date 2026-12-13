@@ -76,8 +76,10 @@ def plan(live, workspace, destination, mapping):
 
 def load_plan(workspace, *, execute=False):
     plan = read_json(workspace / "plan.json")
-    if plan.get("format") != 1 or plan.get("id") != fingerprint(
-        {k: v for k, v in plan.items() if k != "id"}
+    if (
+        not isinstance(plan, dict)
+        or plan.get("format") != 1
+        or plan.get("id") != fingerprint({k: v for k, v in plan.items() if k != "id"})
     ):
         raise MigrationError("plan metadata failed its digest check")
     if not execute:

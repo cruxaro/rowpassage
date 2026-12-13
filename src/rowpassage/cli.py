@@ -141,12 +141,15 @@ def main(argv=None):
             message = f"SQLite operation failed ({exc.sqlite_errorname or type(exc).__name__})."
         else:
             message = str(exc)
+        print(message, file=sys.stderr)
         workspace = getattr(args, "workspace", None)
         if workspace and (workspace / "plan.json").is_file():
-            write_json(
-                workspace.resolve() / "error.json", {"operation": command, "reason": message}
-            )
-        print(message, file=sys.stderr)
+            try:
+                write_json(
+                    workspace.resolve() / "error.json", {"operation": command, "reason": message}
+                )
+            except OSError:
+                print("Could not save error.json in the workspace.", file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130

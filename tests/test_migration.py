@@ -181,3 +181,21 @@ def test_cyclic_relationships_are_validated_after_loading(tmp_path, dsn):
         )
         with pytest.raises(MigrationError, match="destination schema drift"):
             verify(conn, proposal, workspace)
+
+
+def test_bad_plan_keeps_the_original_diagnostic_when_receipt_cannot_be_written(tmp_path, capsys):
+    from rowpassage.cli import main
+
+    (tmp_path / "plan.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "error.json").mkdir()
+    assert main(["verify", str(tmp_path)]) == 1
+    error = capsys.readouterr().err
+    assert "plan metadata failed its digest check" in error
+    assert "Could not save error.json" in error
+    assert (tmp_path / "error.json").is_dir()
+
+
+def test_non_object_plan_reports_failed_digest(tmp_path):
+    (tmp_path / "plan.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(MigrationError, match="plan metadata failed its digest check"):
+        load_plan(tmp_path)
